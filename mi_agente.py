@@ -34,6 +34,7 @@ Si tu agente retorna un movimiento inválido (hacia pared o
 fuera del mapa), simplemente se queda en su lugar.
 """
 
+import random # Para elegir un movimiento al azar si no hay opción clara
 from entorno import Agente
 
 
@@ -51,13 +52,33 @@ class MiAgente(Agente):
         # Ejemplo:
         #   self.pasos = 0
         #   self.memoria = {}
+        self.visitados = set() # Aqui guardo las posiciones visitadas
 
     def al_iniciar(self):
         """Se llama una vez al iniciar la simulación. Opcional."""
+        self.visitados = set() # Reiniciar el conjunto de visitados al iniciar la simulación
         pass
 
     def decidir(self, percepcion):
         
+        pos = percepcion['posicion']  # Posición actual del agente
+        self.visitados.add(pos)       # Guardamos la posición
+
+        #Si la meta está al lado, ir directamente
+
+        for direccion in self.ACCIONES:
+            if percepcion[direccion] == 'meta':
+                return direccion
+
+        #Moverse a cualquier celda libre
+
+        for direccion in self.ACCIONES:
+            if percepcion[direccion] == 'libre':
+                return direccion
+
+        #Si no hay opción clara, moverse al azar
+        
+        return random.choice(self.ACCIONES)  # Escoge una dirección aleatoria
         """
         Decide la siguiente acción del agente.
         
@@ -81,12 +102,12 @@ class MiAgente(Agente):
         #     return horiz
         #
         # return 'abajo'
-        print('Hola decidir')
-        for direccion in self.ACCIONES:
-            celda = percepcion[direccion]
-            if celda == 'meta':
-                return direccion
-            if celda == 'libre':
-                return direccion
+        # print('Hola decidir')
+        # for direccion in self.ACCIONES:
+        #    celda = percepcion[direccion]
+        #    if celda == 'meta':
+        #        return direccion
+        #    if celda == 'libre':
+        #        return direccion
 
-        return 'abajo'  # ← Reemplazar con tu lógica
+        # return 'abajo'  # ← Reemplazar con tu lógica
