@@ -69,15 +69,48 @@ class MiAgente(Agente):
         for direccion in self.ACCIONES:
             if percepcion[direccion] == 'meta':
                 return direccion
+            
+        mejor_accion = None
+        mejor_utilidad = -999
+
+        # Direcciones que apuntan hacia la meta (heurística)
+
+        direccion_meta = percepcion.get('direccion_meta', (None, None))
+        ideales = list(direccion_meta)
 
         #Moverse a cualquier celda libre
 
         for direccion in self.ACCIONES:
-            if percepcion[direccion] == 'libre':
-                return direccion
+            estado = percepcion[direccion]
+            if estado == 'libre':
+
+                utilidad = 0
+
+                # Calcular posición futura
+                df, dc = self.DELTAS[direccion]
+                pos_futura = (pos[0] + df, pos[1] + dc)
+
+                # +10 si va hacia la meta
+                if direccion in ideales:
+                    utilidad += 10
+
+                # -5 si ya fue visitado
+                if pos_futura in self.visitados:
+                    utilidad -= 5
+
+                # pequeño factor aleatorio para desempatar
+                utilidad += random.uniform(0, 1)
+
+                # elegir la mejor acción
+                if utilidad > mejor_utilidad:
+                    mejor_utilidad = utilidad
+                    mejor_accion = direccion
 
         #Si no hay opción clara, moverse al azar
-        
+
+        if mejor_accion:
+            return mejor_accion
+
         return random.choice(self.ACCIONES)  # Escoge una dirección aleatoria
         """
         Decide la siguiente acción del agente.
